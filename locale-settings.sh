@@ -11,6 +11,9 @@
 #   Without it, xochitl takes the Type Folio's language, or US. It applies
 #   the next time a keyboard connects.
 #
+# A setting declared in the config file (timezone=..., keyboard=..., from
+# reNix's remarkable.localeSettings) is the only value this sets it to.
+#
 # Usage: locale-settings status|zones|timezone ZONE|keyboard LOCALE|auto
 # The first line (the shebang) and @...@ are filled in by package.nix.
 set -eu
@@ -20,6 +23,7 @@ PATH=@runtimePath@:/usr/bin:/bin:/usr/sbin:/sbin
 ZONEINFO=/usr/share/zoneinfo
 STATE=/home/root/.local/state/locale-settings
 XOCHITL_CONF=/home/root/.config/remarkable/xochitl.conf
+CONFIG=/home/root/.config/locale-settings/config
 
 # xochitl's keyboard layouts: InputLocale values, and their names
 KEYBOARDS="en_US:English (US)
@@ -46,6 +50,18 @@ zones() {
     grep -v '^#' "$ZONEINFO/zone.tab" | cut -f3 | sort
 }
 
+# A setting the config file declares (timezone, keyboard), or nothing
+declared() {
+    [ -f "$CONFIG" ] || return 0
+    sed -n "s/^$1=//p" "$CONFIG" | tail -n 1
+}
+
+# A zone the tablet has: a TZif file below zoneinfo
+valid_zone() {
+    case $1 in ''|/*|*..*) return 1 ;; esac
+    [ -f "$ZONEINFO/$1" ] && [ "$(dd if="$ZONEINFO/$1" bs=4 count=1 2>/dev/null)" = TZif ]
+}
+
 json_string() {
     printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"
 }
@@ -59,9 +75,12 @@ current_keyboard() {
 
 status() {
     zone=$(current_zone)
-    chosen=$(cat "$STATE/timezone" 2>/dev/null || true)
-    printf '{"timezone":%s,"chosen":%s,"keyboard":%s,"keyboards":[' \
-        "$(json_string "$zone")" "$(json_string "$chosen")" "$(json_string "$(current_keyboard)")"
+    # The zone to have: the declared one, else the last one set here
+    declared_zone=$(declared timezone)
+    chosen=${declared_zone:-$(cat "$STATE/timezone" 2>/dev/null || true)}
+    printf '{"timezone":%s,"chosen":%s,"declaredTimezone":%s,"keyboard":%s,"declaredKeyboard":%s,"keyboards":[' \
+        "$(json_string "$zone")" "$(json_string "$chosen")" "$(json_string "$declared_zone")" \
+        "$(json_string "$(current_keyboard)")" "$(json_string "$(declared keyboard)")"
     sep=
     printf '%s\n' "$KEYBOARDS" | while IFS=: read -r id name; do
         printf '%s{"id":%s,"name":%s}' "$sep" "$(json_string "$id")" "$(json_string "$name")"
@@ -72,8 +91,10 @@ status() {
 
 set_timezone() {
     zone=$1
-    zones | grep -qxF "$zone" || die "unknown time zone: $zone"
-    [ -f "$ZONEINFO/$zone" ] || die "$ZONEINFO/$zone is missing"
+    valid_zone "$zone" || die "unknown time zone: $zone"
+    want=$(declared timezone)
+    [ -z "$want" ] || [ "$want" = "$zone" ] \
+        || die "your configuration sets the time zone to $want (remarkable.localeSettings.timezone)"
     mkdir -p "$STATE"
     echo "$zone" > "$STATE/timezone"
     log "Setting the time zone to $zone"
@@ -94,7 +115,12 @@ set_keyboard() {
         printf '%s\n' "$KEYBOARDS" | cut -d: -f1 | grep -qxF "$locale" \
             || die "unknown keyboard layout: $locale"
     fi
+    want=$(declared keyboard)
+    [ -z "$want" ] || [ "$want" = "$locale" ] \
+        || die "your configuration sets the keyboard layout to $want (remarkable.localeSettings.keyboardLayout)"
     [ -f "$XOCHITL_CONF" ] || die "$XOCHITL_CONF is missing"
+    current=$(current_keyboard)
+    [ "${current:-auto}" != "$locale" ] || return 0
     log "Setting the keyboard layout to $locale"
     # xochitl saves its settings the same way (a new file, renamed), and
     # reads them again when the file changes

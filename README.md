@@ -16,6 +16,21 @@ With reNix, in your tablet's configuration:
 remarkable.localeSettings.enable = true;
 ```
 
+Settings can also come from the configuration. The app then shows them,
+and can't change them:
+
+```nix
+remarkable.localeSettings = {
+  enable = true;
+  timezone = "Europe/Paris";   # a zone below /usr/share/zoneinfo
+  keyboardLayout = "fr_FR";    # or "auto"; see below for the names
+};
+```
+
+A switch sets the keyboard layout, as it's in `/home`. It never writes the
+root filesystem, so it only warns when the tablet's time zone isn't the
+configuration's: tap **Set** in the app to apply it.
+
 ## Using it
 
 Open **Locale settings** in AppLoad.

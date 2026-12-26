@@ -16,7 +16,9 @@ Rectangle {
     readonly property int msgZoneList: 102
     readonly property int msgDone: 103
 
-    // The script's status: {timezone, chosen, keyboard, keyboards: [{id, name}]}
+    // The script's status: {timezone, chosen, declaredTimezone, keyboard,
+    // declaredKeyboard, keyboards: [{id, name}]}. A declared setting comes
+    // from the tablet's configuration (reNix): the app only applies it
     property var setup: null
     property string error: ""
     property bool busy: false
@@ -27,10 +29,12 @@ Rectangle {
     property string region: ""
     property int page: 0
 
-    // The zone chosen in this app is no longer the system's: an OS update
-    // replaced the root filesystem
+    // The zone to have (declared, or chosen here before an OS update
+    // replaced the root filesystem) isn't the system's
     readonly property bool needsRepair: setup !== null && setup.chosen !== ""
         && setup.chosen !== setup.timezone
+    readonly property bool zoneDeclared: setup !== null && setup.declaredTimezone !== ""
+    readonly property bool keyboardDeclared: setup !== null && setup.declaredKeyboard !== ""
 
     readonly property var regions: {
         const seen = []
@@ -129,12 +133,22 @@ Rectangle {
         }
 
         Text {
+            visible: root.zoneDeclared
+            width: parent.width
+            wrapMode: Text.Wrap
+            font.pixelSize: 26
+            color: "#555555"
+            text: "Set in your configuration: " + (root.setup ? root.setup.declaredTimezone.replace(/_/g, " ") : "")
+        }
+
+        Text {
             visible: root.needsRepair
             width: parent.width
             wrapMode: Text.Wrap
             font.pixelSize: 30
             font.bold: true
-            text: "An OS update reset the time zone to " + (root.setup ? root.setup.timezone : "")
+            text: root.zoneDeclared ? "Tap Set to apply it."
+                : "An OS update reset the time zone to " + (root.setup ? root.setup.timezone : "")
                 + ": tap Set " + (root.setup ? root.setup.chosen : "") + " again."
         }
 
@@ -143,10 +157,12 @@ Rectangle {
             ActionButton {
                 visible: root.needsRepair
                 enabled: !root.busy
-                text: "Set " + (root.setup ? root.setup.chosen.replace(/_/g, " ") : "") + " again"
+                text: "Set " + (root.setup ? root.setup.chosen.replace(/_/g, " ") : "")
+                    + (root.zoneDeclared ? "" : " again")
                 onClicked: root.setTimezone(root.setup.chosen)
             }
             ActionButton {
+                visible: !root.zoneDeclared
                 enabled: !root.busy && root.zones.length > 0
                 text: "Change"
                 onClicked: {
@@ -170,7 +186,8 @@ Rectangle {
             wrapMode: Text.Wrap
             font.pixelSize: 26
             color: "#555555"
-            text: "For keyboards plugged in or paired, and the Type Folio. Automatic is the "
+            text: (root.keyboardDeclared ? "Set in your configuration. " : "")
+                + "For keyboards plugged in or paired, and the Type Folio. Automatic is the "
                 + "Type Folio's language, or English (US). It applies the next time a keyboard connects."
         }
 
@@ -183,7 +200,7 @@ Rectangle {
                     required property var modelData
                     text: modelData.name
                     selected: root.setup.keyboard === modelData.id
-                    enabled: !root.busy
+                    enabled: !root.busy && !root.keyboardDeclared
                     onClicked: root.setKeyboard(modelData.id)
                 }
             }
