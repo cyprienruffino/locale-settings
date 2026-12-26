@@ -1,0 +1,7 @@
+<RCC>
+    <qresource>
+        <file>ui/main.qml</file>
+        <file>ui/ActionButton.qml</file>
+        <file>ui/ChoiceButton.qml</file>
+    </qresource>
+</RCC>

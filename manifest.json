@@ -1,0 +1,8 @@
+{
+    "id": "linux-settings",
+    "name": "Linux settings",
+    "entry": "/ui/main.qml",
+    "loadsBackend": true,
+    "canHaveMultipleFrontends": false,
+    "supportsScaling": true
+}
