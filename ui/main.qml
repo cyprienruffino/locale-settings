@@ -69,7 +69,7 @@ Rectangle {
 
     AppLoad {
         id: backend
-        applicationID: "linux-settings"
+        applicationID: "locale-settings"
         onMessageReceived: (type, contents) => {
             if (type === root.msgState) {
                 root.setup = JSON.parse(contents)
@@ -110,7 +110,7 @@ Rectangle {
         spacing: 30
 
         Text {
-            text: "Linux settings"
+            text: "Locale settings"
             font.pixelSize: 56
             font.bold: true
         }

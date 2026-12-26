@@ -1,9 +1,9 @@
-# linux-settings: an AppLoad app for the tablet's Linux settings, its time
-# zone and keyboard layout (linux-settings.sh).
+# locale-settings: an AppLoad app for the tablet's locale, its time
+# zone and keyboard layout (locale-settings.sh).
 #
 # For reNix (https://github.com/cyprienruffino/reNix), which calls it with
 # callPackage: mkAppLoadApp is reNix's builder of AppLoad apps, and src this
-# repo. The result is the app's folder. reNix's remarkable.linuxSettings
+# repo. The result is the app's folder. reNix's remarkable.localeSettings
 # installs it.
 { lib, mkAppLoadApp, src, fetchFromGitHub, bash, coreutils, gnused, gnugrep, gawk, ... }:
 
@@ -17,7 +17,7 @@ let
   };
 in
 mkAppLoadApp {
-  pname = "linux-settings";
+  pname = "locale-settings";
   version = "0.1.0";
   inherit src;
 
@@ -25,10 +25,10 @@ mkAppLoadApp {
 
   postInstall = ''
     install -Dm644 $src/lib.sh $out/backend/lib.sh
-    { echo '#!${bash}/bin/bash'; cat $src/linux-settings.sh; } > $out/backend/linux-settings
-    substituteInPlace $out/backend/linux-settings \
+    { echo '#!${bash}/bin/bash'; cat $src/locale-settings.sh; } > $out/backend/locale-settings
+    substituteInPlace $out/backend/locale-settings \
       --replace-fail @runtimePath@ ${lib.makeBinPath [ coreutils gnused gnugrep gawk ]} \
       --replace-fail @lib@ $out/backend/lib.sh
-    chmod 755 $out/backend/linux-settings
+    chmod 755 $out/backend/locale-settings
   '';
 }

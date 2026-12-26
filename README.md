@@ -1,4 +1,4 @@
-# Linux settings
+# Locale settings
 
 Set a reMarkable Paper Pro or Paper Pro Move's time zone and keyboard
 layout, from the tablet. An [AppLoad](https://github.com/asivery/rm-appload)
@@ -13,12 +13,12 @@ an SSH session.
 With reNix, in your tablet's configuration:
 
 ```nix
-remarkable.linuxSettings.enable = true;
+remarkable.localeSettings.enable = true;
 ```
 
 ## Using it
 
-Open **Linux settings** in AppLoad.
+Open **Locale settings** in AppLoad.
 
 - **Time zone:** tap **Change**, then a region and a city. It applies at
   once, to xochitl and to every program started afterwards. The time zone is
@@ -38,7 +38,7 @@ Open **Linux settings** in AppLoad.
 Over SSH, as root, the app's backend does the same:
 
 ```
-~/xovi/exthome/appload/linux-settings/backend/linux-settings status|zones|timezone ZONE|keyboard LOCALE|auto
+~/xovi/exthome/appload/locale-settings/backend/locale-settings status|zones|timezone ZONE|keyboard LOCALE|auto
 ```
 
 `keyboard` takes xochitl's names for its layouts: `en_US`, `en_UK`,

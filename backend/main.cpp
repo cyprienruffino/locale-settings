@@ -1,5 +1,5 @@
-// AppLoad backend for linux-settings: runs the settings script
-// (backend/linux-settings) for the frontend.
+// AppLoad backend for locale-settings: runs the settings script
+// (backend/locale-settings) for the frontend.
 #include "appload.h"
 
 #include <array>
@@ -28,7 +28,7 @@ std::string scriptPath()
     const ssize_t n = readlink("/proc/self/exe", exe.data(), exe.size() - 1);
     std::string dir = n > 0 ? std::string(exe.data(), n) : std::string(".");
     dir = dir.substr(0, dir.rfind('/'));
-    return dir + "/linux-settings";
+    return dir + "/locale-settings";
 }
 
 // A value given to the script as one argument: only the characters zone

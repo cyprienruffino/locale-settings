@@ -1,4 +1,4 @@
-# linux-settings: the tablet's time zone and keyboard layout.
+# locale-settings: the tablet's time zone and keyboard layout.
 #
 # - The time zone is /etc/localtime (and /etc/timezone), on the root
 #   filesystem so that it survives a reboot, and through the /etc overlay
@@ -11,14 +11,14 @@
 #   Without it, xochitl takes the Type Folio's language, or US. It applies
 #   the next time a keyboard connects.
 #
-# Usage: linux-settings status|zones|timezone ZONE|keyboard LOCALE|auto
+# Usage: locale-settings status|zones|timezone ZONE|keyboard LOCALE|auto
 # The first line (the shebang) and @...@ are filled in by package.nix.
 set -eu
 PATH=@runtimePath@:/usr/bin:/bin:/usr/sbin:/sbin
 . @lib@
 
 ZONEINFO=/usr/share/zoneinfo
-STATE=/home/root/.local/state/linux-settings
+STATE=/home/root/.local/state/locale-settings
 XOCHITL_CONF=/home/root/.config/remarkable/xochitl.conf
 
 # xochitl's keyboard layouts: InputLocale values, and their names
@@ -108,8 +108,8 @@ set_keyboard() {
         { printf "%s", blanks; blanks = ""; print }
         END { if (general) add(); else if (!seen && locale != "auto") { print "[General]"; add() }
               printf "%s", blanks }
-    ' "$XOCHITL_CONF" > "$XOCHITL_CONF.linux-settings"
-    mv -f "$XOCHITL_CONF.linux-settings" "$XOCHITL_CONF"
+    ' "$XOCHITL_CONF" > "$XOCHITL_CONF.locale-settings"
+    mv -f "$XOCHITL_CONF.locale-settings" "$XOCHITL_CONF"
 }
 
 check_tablet

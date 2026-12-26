@@ -1,6 +1,6 @@
 {
-    "id": "linux-settings",
-    "name": "Linux settings",
+    "id": "locale-settings",
+    "name": "Locale settings",
     "entry": "/ui/main.qml",
     "loadsBackend": true,
     "canHaveMultipleFrontends": false,

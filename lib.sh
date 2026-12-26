@@ -1,4 +1,4 @@
-# Helpers for linux-settings.sh, from reNix's installer
+# Helpers for locale-settings.sh, from reNix's installer
 # (https://github.com/cyprienruffino/reNix, installer/lib.sh). Sourced.
 #
 # The tablet's / is read-only, and /etc is an overlay on a tmpfs, reset at
@@ -27,7 +27,7 @@ rootfs_open() {
     ROOTFS_WAS_RW=0
     grep -q ' / [^ ]* rw[ ,]' /proc/mounts && ROOTFS_WAS_RW=1
     [ "$ROOTFS_WAS_RW" = 1 ] || mount -o remount,rw / || die "can't remount / read-write"
-    ROOTFS=$(mktemp -d /tmp/linux-settings-rootfs.XXXXXX)
+    ROOTFS=$(mktemp -d /tmp/locale-settings-rootfs.XXXXXX)
     mount --bind / "$ROOTFS" || { rootfs_close; die "can't bind-mount /"; }
     trap rootfs_close EXIT INT TERM
 }
