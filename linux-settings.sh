@@ -38,11 +38,12 @@ current_zone() {
     echo "${target#*zoneinfo/}"
 }
 
-# The zones to choose from: zone1970.tab's (one per region of the world
-# whose clocks have agreed since 1970), sorted, and UTC
+# The zones to choose from: zone.tab's (at least one per country, so that
+# Amsterdam or Stockholm are there, which zone1970.tab merges with
+# Brussels or Berlin), sorted, and UTC
 zones() {
     echo UTC
-    grep -v '^#' "$ZONEINFO/zone1970.tab" | cut -f3 | sort
+    grep -v '^#' "$ZONEINFO/zone.tab" | cut -f3 | sort
 }
 
 json_string() {

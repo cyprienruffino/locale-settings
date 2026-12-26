@@ -39,8 +39,12 @@ rootfs_close() {
         rmdir "$ROOTFS" 2>/dev/null
         ROOTFS=
     fi
+    # The overlay keeps files replaced beneath it in its cache, which keeps
+    # / from going read-only again until the cache drops them
     sync
+    echo 2 > /proc/sys/vm/drop_caches
     if [ "${ROOTFS_WAS_RW:-0}" = 0 ]; then
-        mount -o remount,ro / || warn "/ stayed read-write: remount it with 'mount -o remount,ro /'"
+        mount -o remount,ro / 2>/dev/null || { sleep 1; sync; echo 2 > /proc/sys/vm/drop_caches; mount -o remount,ro /; } \
+            || die "/ stayed read-write: remount it with 'mount -o remount,ro /'"
     fi
 }

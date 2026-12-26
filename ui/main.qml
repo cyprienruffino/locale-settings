@@ -43,7 +43,7 @@ Rectangle {
         return seen
     }
     readonly property var regionZones: zones.filter(z => z === region || z.startsWith(region + "/"))
-    readonly property int perPage: 20
+    readonly property int perPage: 24
     readonly property int pages: Math.max(1, Math.ceil(regionZones.length / perPage))
 
     function unloading() {
