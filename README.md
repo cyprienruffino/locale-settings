@@ -1,16 +1,46 @@
 # Locale settings
 
-Set a reMarkable Paper Pro or Paper Pro Move's time zone and keyboard
-layout, from the tablet. An [AppLoad](https://github.com/asivery/rm-appload)
-app, for [reNix](https://github.com/cyprienruffino/reNix).
+Set the time zone and keyboard layout of a reMarkable Paper Pro or Paper
+Pro Move, from the tablet.
 
-The tablet's system runs on UTC, so the time it shows outside xochitl's own
-screens, such as a clock in the quick settings, is in UTC. So is the time in
-an SSH session.
+## Features
 
-## Installing
+- **Time zone**: the tablet's system runs on UTC, so the clock in the quick
+  settings, or an SSH session, shows UTC. Pick a region and a city, and it
+  applies at once.
+- **Keyboard layout** for the Type Folio and keyboards plugged in or paired
+  over Bluetooth: any of the nine layouts xochitl has.
+- **After an OS update**, which resets the time zone to UTC, the app offers
+  to set yours again.
 
-With reNix, in your tablet's configuration:
+**It writes the system partition** (`/etc/localtime`) when you set a time
+zone. Nothing else on the system is changed.
+
+## Install
+
+You need a tablet in developer mode, with
+[xovi](https://github.com/asivery/xovi) and
+[AppLoad](https://github.com/asivery/rm-appload). The easiest way to get
+them is [Vellum](https://github.com/vellum-dev/vellum-cli):
+`vellum add appload`.
+
+Then, from a PC, with the tablet connected over USB (or use its Wi-Fi
+address instead of `10.11.99.1`):
+
+```sh
+curl -L https://github.com/cyprienruffino/locale-settings/releases/latest/download/locale-settings-aarch64.tar.gz | ssh root@10.11.99.1 'tar -xzf - -C /home/root/xovi/exthome/appload/'
+```
+
+and tap **Reload** in AppLoad's menu. SSH asks for the tablet's password,
+shown in Settings, on the *Copyrights and licenses* page.
+
+- **Update**: run the same command, with the app closed.
+- **Uninstall**: `ssh root@10.11.99.1 rm -r /home/root/xovi/exthome/appload/locale-settings`.
+
+### With reNix
+
+If you use [reNix](https://github.com/cyprienruffino/reNix), it's built
+in:
 
 ```nix
 remarkable.localeSettings.enable = true;
@@ -23,15 +53,15 @@ and can't change them:
 remarkable.localeSettings = {
   enable = true;
   timezone = "Europe/Paris";   # a zone below /usr/share/zoneinfo
-  keyboardLayout = "fr_FR";    # or "auto"; see below for the names
+  keyboardLayout = "fr_FR";    # or "auto"; names below
 };
 ```
 
-A switch sets the keyboard layout, as it's in `/home`. It never writes the
-root filesystem, so it only warns when the tablet's time zone isn't the
-configuration's: tap **Set** in the app to apply it.
+A switch sets the keyboard layout, but never writes the system partition:
+it only warns when the time zone isn't the configuration's. Tap **Set** in
+the app to apply it.
 
-## Using it
+## Use
 
 Open **Locale settings** in AppLoad.
 
@@ -60,15 +90,10 @@ Over SSH, as root, the app's backend does the same:
 `fr_FR`, `de_DE`, `it_IT`, `es_ES`, `no_DK` (Danish), `no_NO`
 (Norwegian), `no_SV` (Swedish and Finnish).
 
-## Notes
+## More
 
-- `timedatectl set-timezone` alone doesn't last: `/etc` is an overlay on a
-  tmpfs, reset at every reboot. The app writes the real root filesystem
-  through a bind mount of `/`, and sets the overlay's copy with
-  `timedatectl`, which applies at once. It never unmounts anything.
-- The keyboard layouts are those of xochitl's display plugin (`libepaper`),
-  which reads `InputLocale`, then the Type Folio's language, before falling
-  back to English (US).
+[docs/how-it-works.md](docs/how-it-works.md): how the time zone is set,
+and where the keyboard layouts come from.
 
 ## Licence
 
