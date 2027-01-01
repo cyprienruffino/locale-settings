@@ -21,14 +21,9 @@ mkAppLoadApp {
   version = "0.1.0";
   inherit src;
 
-  cmakeFlags = [ "-DXOCHITL_HELPERS=${xochitl-helpers}" ];
-
-  postInstall = ''
-    install -Dm644 $src/lib.sh $out/backend/lib.sh
-    { echo '#!${bash}/bin/bash'; cat $src/locale-settings.sh; } > $out/backend/locale-settings
-    substituteInPlace $out/backend/locale-settings \
-      --replace-fail @runtimePath@ ${lib.makeBinPath [ coreutils gnused gnugrep gawk ]} \
-      --replace-fail @lib@ $out/backend/lib.sh
-    chmod 755 $out/backend/locale-settings
-  '';
+  cmakeFlags = [
+    "-DXOCHITL_HELPERS=${xochitl-helpers}"
+    "-DSCRIPT_SHELL=${bash}/bin/bash"
+    "-DRUNTIME_PATH=${lib.makeBinPath [ coreutils gnused gnugrep gawk ]}"
+  ];
 }

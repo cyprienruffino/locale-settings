@@ -15,10 +15,10 @@
 # reNix's remarkable.localeSettings) is the only value this sets it to.
 #
 # Usage: locale-settings status|zones|timezone ZONE|keyboard LOCALE|auto
-# The first line (the shebang) and @...@ are filled in by package.nix.
+# The first line (the shebang) and @runtimePath@ are filled in by CMake.
 set -eu
 PATH=@runtimePath@:/usr/bin:/bin:/usr/sbin:/sbin
-. @lib@
+. "${0%/*}/lib.sh"
 
 ZONEINFO=/usr/share/zoneinfo
 STATE=/home/root/.local/state/locale-settings
